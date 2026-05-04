@@ -1,0 +1,53 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+h2 {
+  margin-top: 20px;
+}
+
+.container {
+  background-color: blue;
+  width: 300px;
+  height: 400px;
+  display: block;
+  justify-content: center;
+  align-items: center;
+}
+
+.main {
+  position: relative;
+  top: 10%;
+  margin: 10px;
+}
+
+.container .joke {
+  background-color: red;
+  height: 50px;
+  text-align: center;
+  align-items: center;
+  margin: 10px;
+  padding: 10px;
+  border-radius: 7px;
+}
+img {
+  height: 8rem;
+  width: 8rem;
+}
+
+#btn {
+  height: 3rem;
+  width: 8rem;
+  font-size: 1.2rem;
+  font: bold;
+  background-color: bisque;
+  border-radius: 5px;
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flappy Easter Bird</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      canvas {
+        touch-action: manipulation;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-gradient-to-b from-sky-400 to-blue-600 flex items-center justify-center h-screen overflow-hidden"
+  >
+    <div class="text-center">
+      <h1 class="text-4xl font-black mb-2 text-white drop-shadow-md">
+        🐣 Flappy Easter Bird
+      </h1>
+      <p class="text-white mb-4 font-medium">
+        Press
+        <span class="bg-white text-blue-600 px-2 py-1 rounded">SPACE</span> or
+        <span class="bg-white text-blue-600 px-2 py-1 rounded">CLICK</span>
+      </p>
+
+      <div class="relative inline-block">
+        <canvas
+          id="gameCanvas"
+          class="bg-sky-200 rounded-lg shadow-2xl border-4 border-white"
+        ></canvas>
+
+        <!-- Game Over / Start Overlay -->
+        <div
+          id="overlay"
+          class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-lg"
+        >
+          <button
+            id="startBtn"
+            class="bg-yellow-400 hover:bg-yellow-300 text-yellow-900 font-bold py-3 px-8 rounded-full text-2xl transition-transform active:scale-95 shadow-lg"
+          >
+            START GAME
+          </button>
+        </div>
+      </div>
+
+      <p id="score" class="text-white mt-4 text-3xl font-bold">Score: 0</p>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const startBtn = document.getElementById("startBtn");
+
+      canvas.width = 400;
+      canvas.height = 500;
+
+      // Game State
+      let gameRunning = false;
+      let birdY, velocity, pipes, frame, score;
+      const gravity = 0.05;
+      const lift = -2;
+
+      function init() {
+        birdY = 200;
+        velocity = 0;
+        pipes = [];
+        frame = 0;
+        score = 0;
+        document.getElementById("score").innerText = "Score: 0";
+      }
+
+      function drawBird() {
+        // Egg Body
+        ctx.fillStyle = "#FFEB3B";
+        ctx.beginPath();
+        ctx.ellipse(80, birdY, 12, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = "black";
+        ctx.beginPath();
+        ctx.arc(85, birdY - 5, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Beak
+        ctx.fillStyle = "#FF9800";
+        ctx.beginPath();
+        ctx.moveTo(92, birdY - 2);
+        ctx.lineTo(100, birdY);
+        ctx.lineTo(92, birdY + 2);
+        ctx.fill();
+      }
+
+      function drawPipes() {
+        pipes.forEach((pipe) => {
+          // Main Pipe
+          ctx.fillStyle = "#2E7D32";
+          ctx.fillRect(pipe.x, 0, 50, pipe.top);
+          ctx.fillRect(pipe.x, canvas.height - pipe.bottom, 50, pipe.bottom);
+
+          // Pipe Caps
+          ctx.fillStyle = "#1B5E20";
+          ctx.fillRect(pipe.x - 5, pipe.top - 20, 60, 20);
+          ctx.fillRect(pipe.x - 5, canvas.height - pipe.bottom, 60, 20);
+        });
+      }
+
+      function updatePipes() {
+        if (frame % 150 === 0) {
+          const gap = 180;
+          const minPipeHeight = 40;
+          const top =
+            Math.random() * (canvas.height - gap - minPipeHeight * 2) +
+            minPipeHeight;
+          pipes.push({
+            x: canvas.width,
+            top: top,
+            bottom: canvas.height - top - gap,
+            passed: false,
+          });
+        }
+
+        pipes.forEach((pipe) => {
+          pipe.x -= 1.5;
+
+          // Collision Logic
+          const birdRadius = 12;
+          if (80 + birdRadius > pipe.x && 80 - birdRadius < pipe.x + 50) {
+            if (
+              birdY - birdRadius < pipe.top ||
+              birdY + birdRadius > canvas.height - pipe.bottom
+            ) {
+              gameOver();
+            }
+          }
+
+          // Scoring Logic
+          if (!pipe.passed && pipe.x < 80) {
+            score++;
+            pipe.passed = true;
+            document.getElementById("score").innerText = "Score: " + score;
+          }
+        });
+
+        pipes = pipes.filter((pipe) => pipe.x > -60);
+      }
+
+      function gameOver() {
+        gameRunning = false;
+        overlay.classList.remove("hidden");
+        startBtn.innerText = "RESTART";
+      }
+
+      function jump() {
+        if (gameRunning) {
+          velocity = lift;
+        }
+      }
+
+      function update() {
+        if (!gameRunning) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background decoration (Simple Clouds)
+        ctx.fillStyle = "rgba(255,255,255,0.3)";
+        ctx.beginPath();
+        ctx.arc(300, 100, 30, 0, Math.PI * 2);
+        ctx.arc(330, 100, 40, 0, Math.PI * 2);
+        ctx.fill();
+
+        velocity += gravity;
+        birdY += velocity;
+
+        // Boundary check
+        if (birdY + 15 > canvas.height || birdY - 15 < 0) {
+          gameOver();
+        }
+
+        drawPipes();
+        updatePipes();
+        drawBird();
+
+        frame++;
+        requestAnimationFrame(update);
+      }
+
+      // Event Listeners
+      startBtn.addEventListener("click", () => {
+        init();
+        gameRunning = true;
+        overlay.classList.add("hidden");
+        update();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault(); // Stop page from scrolling
+          if (!gameRunning && overlay.classList.contains("hidden") === false) {
+            startBtn.click();
+          } else {
+            jump();
+          }
+        }
+      });
+
+      canvas.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        jump();
+      });
+
+      // Initial Setup
+      init();
+      // Draw the first frame while waiting for start
+      drawBird();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  
+}
+body{
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #5145ba;
+}
+.config-container{
+  width: 415px;
+  background: #fff;
+  border-radius: 10px;
+  text-align: center;
+}
+.config-container .config-title{
+  font-size: 1.31rem;
+}
+.config-container .config-option{
+  margin-top: 20px;
+
+}
+.config-option .option-title{
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-top: 20px;
+}
+.config-option button{
+  padding: 12px;
+  font-size: .93rem;
+  background: #fff;
+  border: 1px solid black;
+  border-radius: 6px;
+  cursor: pointer;
+  
+}
+.config-option .category-option{
+  display: grid;
+
+
+}
